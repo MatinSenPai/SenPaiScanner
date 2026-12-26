@@ -561,7 +561,7 @@ func configProbeFromURL(rawURL string, timeout time.Duration) (prober.Config, er
 		Timeout:            timeout,
 		SNI:                sni,
 		InsecureSkipVerify: true,
-		AntiDPI:            CurrentAntiDPI(),
+		AntiDPI:            configAntiDPI(cfg.Network),
 	}
 	if cfg.Network == "ws" {
 		probeCfg.WebSocketHost = cfg.Host

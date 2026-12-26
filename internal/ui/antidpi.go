@@ -32,3 +32,14 @@ func ToggleAntiDPI() bool {
 	SetAntiDPI(p)
 	return p.Enabled
 }
+
+// Preserve the node's original TLS settings for XHTTP. The interactive
+// preset otherwise overrides its ALPN and fingerprint during validation.
+func configAntiDPI(network string) antidpi.Profile {
+	profile := CurrentAntiDPI()
+	switch network {
+	case "xhttp", "splithttp":
+		profile.Enabled = false
+	}
+	return profile
+}

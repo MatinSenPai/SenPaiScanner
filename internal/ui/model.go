@@ -2069,7 +2069,7 @@ func (m AppModel) viewScanWithConfig() string {
 			adpi = styleGood.Render("ON")
 		}
 		sb.WriteString(adpi + "\n")
-		sb.WriteString(styleDim.Render("            fragment the TLS ClientHello (tlshello 0/104/1 + 114/1); edit values in anti_dpi of the config file or in the desktop app") + "\n\n")
+		sb.WriteString(styleDim.Render("            fragment the TLS ClientHello; XHTTP uses the node TLS settings") + "\n\n")
 
 		// Row 8: Gentle profile
 		rowLabel(8, "  Profile")
@@ -2882,7 +2882,7 @@ func runConfigScan(rawURL string) {
 
 	for i, ip := range testIPs {
 		swapped := cfg.WithAddress(ip)
-		swapped.AntiDPI = CurrentAntiDPI()
+		swapped.AntiDPI = configAntiDPI(cfg.Network)
 		r := xraytest.ValidateConfig(ctx, swapped, 30*time.Second)
 		if prog != nil {
 			prog.Send(ConfigProgressMsg{
@@ -3399,7 +3399,7 @@ func runConfigPhase2(rawURL string, topIPs []*result.Result, minSpeed float64, s
 			defer func() { <-sem }()
 
 			swapped := cfg.WithEndpoint(r.IP.String(), r.Port)
-			swapped.AntiDPI = CurrentAntiDPI()
+			swapped.AntiDPI = configAntiDPI(cfg.Network)
 			swapped.SpeedURL = speedURL
 			swapped.SpeedSize = speedSize
 			swapped.UploadTest = uploadTest
