@@ -36,6 +36,7 @@ type VLESSConfig struct {
 	ServiceName string // gRPC
 	Mode        string // gRPC multi/gun, xhttp auto
 	Authority   string // gRPC
+	XHTTPExtra  json.RawMessage
 
 	// TLS
 	Security    string // tls, reality, none
@@ -251,6 +252,10 @@ func ParseVLESS(raw string) (*VLESSConfig, error) {
 		cfg.Path = paramOr(params, "path", "/")
 		cfg.Host = paramOr(params, "host", cfg.SNI)
 		cfg.Mode = paramOr(params, "mode", "auto")
+		cfg.XHTTPExtra, err = parseXHTTPExtra(params.Get("extra"))
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	// ALPN
@@ -262,6 +267,17 @@ func ParseVLESS(raw string) (*VLESSConfig, error) {
 	cfg.Host = normalizeKnownHostTypos(cfg.Host)
 
 	return cfg, nil
+}
+
+func parseXHTTPExtra(raw string) (json.RawMessage, error) {
+	if raw == "" {
+		return nil, nil
+	}
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &object); err != nil || object == nil {
+		return nil, fmt.Errorf("XHTTP extra must be a JSON object")
+	}
+	return json.RawMessage(raw), nil
 }
 
 // normalizeKnownHostTypos fixes common paste/save typos that break Phase 2 while
@@ -370,6 +386,9 @@ func (c *VLESSConfig) ToShareURL() string {
 		}
 	case "xhttp", "splithttp":
 		params.Set("path", c.Path)
+		if len(c.XHTTPExtra) > 0 {
+			params.Set("extra", string(c.XHTTPExtra))
+		}
 		if c.Host != "" {
 			params.Set("host", c.Host)
 		}
@@ -626,6 +645,10 @@ func ParseTrojan(raw string) (*VLESSConfig, error) {
 		cfg.Path = paramOr(params, "path", "/")
 		cfg.Host = paramOr(params, "host", cfg.SNI)
 		cfg.Mode = paramOr(params, "mode", "auto")
+		cfg.XHTTPExtra, err = parseXHTTPExtra(params.Get("extra"))
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if alpnStr := params.Get("alpn"); alpnStr != "" {
